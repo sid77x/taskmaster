@@ -1,22 +1,62 @@
 {% extends 'base.html' %}
 
-{% block head %}
-
-{% endblock %}
+{% block title %}Edit Task – TaskMaster{% endblock %}
 
 {% block body %}
-<div class='content'>
-    <h1 class="text-center my-4">Update Task</h1>
-
-    <div class="form">
-        <form action="/update/{{ task.id }}" method="post" class="mt-4">
-            <div class="form-group">
-                <input type="text" name="content" id="content" class="form-control" value="{{ task.content }}" placeholder="Update your task">
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark fw-semibold">
+                <i class="bi bi-pencil-fill me-1" aria-hidden="true"></i>Edit Task
             </div>
-            <div class="form-group text-center">
-                <input type="submit" value="Update" class="btn btn-primary">
+            <div class="card-body">
+                <form action="{{ url_for('update', task_id=task.id) }}" method="post" aria-label="Edit task">
+                    <div class="mb-3">
+                        <label for="content" class="form-label fw-semibold">
+                            Task Description <span class="text-danger" aria-hidden="true">*</span>
+                        </label>
+                        <input type="text" name="content" id="content" class="form-control"
+                               value="{{ task.content }}" required aria-required="true">
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-4">
+                            <label for="priority" class="form-label fw-semibold">Priority</label>
+                            <select name="priority" id="priority" class="form-select">
+                                {% for p in priorities %}
+                                <option value="{{ p }}" {% if task.priority == p %}selected{% endif %}>
+                                    {% if p == 'high' %}🔴{% elif p == 'medium' %}🟡{% else %}🟢{% endif %}
+                                    {{ p|capitalize }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="deadline" class="form-label fw-semibold">Deadline</label>
+                            <input type="date" name="deadline" id="deadline" class="form-control"
+                                   value="{{ task.deadline.isoformat() if task.deadline else '' }}">
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="recurrence" class="form-label fw-semibold">Recurrence</label>
+                            <select name="recurrence" id="recurrence" class="form-select">
+                                {% for r in recurrences %}
+                                <option value="{{ r }}" {% if task.recurrence == r %}selected{% endif %}>
+                                    {{ r|capitalize }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-save me-1" aria-hidden="true"></i>Save Changes
+                        </button>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel
+                        </a>
+                    </div>
+                </form>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 {% endblock %}

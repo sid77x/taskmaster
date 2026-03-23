@@ -1,49 +1,191 @@
 {% extends 'base.html' %}
 
-{% block head %}
-
-{% endblock %}
+{% block title %}Tasks – TaskMaster{% endblock %}
 
 {% block body %}
-<div class='content'>
-    <h1 class="text-center my-4">Task Master</h1>
+<div class="row g-4">
+    <!-- ===== Task List ===== -->
+    <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="mb-0"><i class="bi bi-list-task me-2" aria-hidden="true"></i>My Tasks</h2>
+            <a href="{{ url_for('export_csv') }}" class="btn btn-outline-secondary btn-sm"
+               title="Export all tasks as CSV">
+                <i class="bi bi-download me-1" aria-hidden="true"></i>Export CSV
+            </a>
+        </div>
 
-    {% if tasks|length < 1 %}
-    <h4 class="text-center text-muted">There are no tasks, create one below!</h4>
-    {% else %}
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped">
-            <thead class="thead-dark">
-                <tr>
-                    <th>Task</th>
-                    <th>Added</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for task in tasks %}
-                <tr>
-                    <td>{{ task.content }}</td>
-                    <td>{{ task.date_created.date() }}</td>
-                    <td>
-                        <a href="/delete/{{ task.id }}" class="btn btn-danger btn-sm">Delete</a>
-                        <a href="/update/{{ task.id }}" class="btn btn-warning btn-sm">Update</a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% endif %}
-    <form action="/" method="post" class="mt-4">
-        <div class="form-group row">
-            <div class="col-sm-10">
-                <input type="text" name="content" id="content" class="form-control" placeholder="Enter a new task">
+        <!-- Search & filter -->
+        <form method="get" action="{{ url_for('index') }}" class="card card-body mb-4 shadow-sm" role="search"
+              aria-label="Search and filter tasks">
+            <div class="row g-2">
+                <div class="col-sm-4">
+                    <label for="searchQ" class="visually-hidden">Search tasks</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                        <input type="text" id="searchQ" name="q" class="form-control"
+                               placeholder="Search tasks…" value="{{ request.args.get('q', '') }}">
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <label for="filterPriority" class="visually-hidden">Priority</label>
+                    <select id="filterPriority" name="priority" class="form-select">
+                        <option value="">All priorities</option>
+                        <option value="low"    {% if request.args.get('priority') == 'low'    %}selected{% endif %}>Low</option>
+                        <option value="medium" {% if request.args.get('priority') == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="high"   {% if request.args.get('priority') == 'high'   %}selected{% endif %}>High</option>
+                    </select>
+                </div>
+                <div class="col-sm-2">
+                    <label for="filterStatus" class="visually-hidden">Status</label>
+                    <select id="filterStatus" name="status" class="form-select">
+                        <option value="">All statuses</option>
+                        <option value="pending" {% if request.args.get('status') == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="done"    {% if request.args.get('status') == 'done'    %}selected{% endif %}>Completed</option>
+                    </select>
+                </div>
+                <div class="col-sm-2">
+                    <label for="dateFrom" class="visually-hidden">Deadline from</label>
+                    <input type="date" id="dateFrom" name="date_from" class="form-control"
+                           title="Deadline from" value="{{ request.args.get('date_from', '') }}">
+                </div>
+                <div class="col-sm-2">
+                    <label for="dateTo" class="visually-hidden">Deadline to</label>
+                    <input type="date" id="dateTo" name="date_to" class="form-control"
+                           title="Deadline to" value="{{ request.args.get('date_to', '') }}">
+                </div>
             </div>
-            <div class="col-sm-2">
-                <input type="submit" value="Add Task" class="btn btn-primary btn-block">
+            <div class="d-flex gap-2 mt-2">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-funnel-fill me-1" aria-hidden="true"></i>Filter
+                </button>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear
+                </a>
+            </div>
+        </form>
+
+        {% if tasks %}
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover align-middle mb-0" aria-label="Task list">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">Done</th>
+                        <th scope="col">Task</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Deadline</th>
+                        <th scope="col">Recurrence</th>
+                        <th scope="col">Added</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr class="{% if task.completed %}table-success{% elif task.is_overdue() %}table-danger{% endif %}">
+                        <td>
+                            <a href="{{ url_for('toggle', task_id=task.id) }}"
+                               class="btn btn-sm {% if task.completed %}btn-success{% else %}btn-outline-secondary{% endif %}"
+                               title="{% if task.completed %}Mark as pending{% else %}Mark as done{% endif %}"
+                               aria-label="{% if task.completed %}Mark '{{ task.content }}' as pending{% else %}Mark '{{ task.content }}' as done{% endif %}">
+                                <i class="bi {% if task.completed %}bi-check-circle-fill{% else %}bi-circle{% endif %}" aria-hidden="true"></i>
+                            </a>
+                        </td>
+                        <td class="{% if task.completed %}text-decoration-line-through text-muted{% endif %}">
+                            {{ task.content }}
+                            {% if task.is_overdue() %}
+                            <span class="badge bg-danger ms-1" aria-label="Overdue">Overdue</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if task.priority == 'high' %}
+                            <span class="badge bg-danger">High</span>
+                            {% elif task.priority == 'medium' %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                            {% else %}
+                            <span class="badge bg-success">Low</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ task.deadline if task.deadline else '—' }}</td>
+                        <td>
+                            {% if task.recurrence != 'none' %}
+                            <span class="badge bg-info text-dark">
+                                <i class="bi bi-arrow-repeat" aria-hidden="true"></i> {{ task.recurrence|capitalize }}
+                            </span>
+                            {% else %}—
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ task.date_created.strftime('%b %d, %Y') }}</small></td>
+                        <td>
+                            <a href="{{ url_for('update', task_id=task.id) }}"
+                               class="btn btn-warning btn-sm me-1"
+                               aria-label="Edit task '{{ task.content }}'">
+                                <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                            </a>
+                            <a href="{{ url_for('delete', task_id=task.id) }}"
+                               class="btn btn-danger btn-sm"
+                               aria-label="Delete task '{{ task.content }}'"
+                               onclick="return confirm('Delete this task?')">
+                                <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-clipboard2-x display-4" aria-hidden="true"></i>
+            <p class="mt-3 fs-5">No tasks found. Add one below!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ===== Add Task Form ===== -->
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white fw-semibold">
+                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add New Task
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('index') }}" method="post" aria-label="Add new task">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="content" class="form-label fw-semibold">Task Description <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="text" name="content" id="content" class="form-control"
+                                   placeholder="What needs to be done?" required
+                                   aria-required="true">
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="priority" class="form-label fw-semibold">Priority</label>
+                            <select name="priority" id="priority" class="form-select">
+                                <option value="low">🟢 Low</option>
+                                <option value="medium" selected>🟡 Medium</option>
+                                <option value="high">🔴 High</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="deadline" class="form-label fw-semibold">Deadline</label>
+                            <input type="date" name="deadline" id="deadline" class="form-control"
+                                   min="{{ today.isoformat() }}">
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="recurrence" class="form-label fw-semibold">Recurrence</label>
+                            <select name="recurrence" id="recurrence" class="form-select">
+                                <option value="none">None</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add Task
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
-    </form>
+    </div>
 </div>
 {% endblock %}

@@ -1,17 +1,48 @@
+/* TaskMaster – main stylesheet */
+
 body {
-    margin: 2;
-    font-family: sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
-.content {
-    max-width: 800px;
-    margin: 0 auto;
+main.container {
+    flex: 1;
 }
 
-.table {
-    margin-top: 20px;
+/* Priority badge colours already handled by Bootstrap,
+   but keep a slight text shadow for readability */
+.badge {
+    font-size: 0.78rem;
 }
-.form {
-    margin-top: 20px;
+
+/* Task table: overdue rows get a subtle left border emphasis */
+tr.table-danger td:first-child {
+    border-left: 4px solid var(--bs-danger);
+}
+
+tr.table-success td:first-child {
+    border-left: 4px solid var(--bs-success);
+}
+
+/* Cards */
+.card {
+    border-radius: 0.6rem;
+}
+
+/* Dark mode – let Bootstrap handle most via data-bs-theme="dark",
+   but provide extra tweaks */
+[data-bs-theme="dark"] .navbar {
+    background-color: #1a1a2e !important;
+}
+
+[data-bs-theme="dark"] footer {
+    border-color: #444 !important;
+    color: #aaa !important;
+}
+
+/* Smooth theme transitions */
+html {
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
