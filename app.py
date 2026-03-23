@@ -419,7 +419,7 @@ def send_reminders():
             )
             mail.send(msg)
             flash(f'Reminder sent to {current_user.email}!', 'success')
-        except Exception as exc:  # pylint: disable=broad-except
+        except (ConnectionError, OSError, TimeoutError) as exc:
             flash(f'Could not send email: {exc}', 'danger')
     else:
         flash('Email reminders are not configured. Set MAIL_USERNAME / MAIL_PASSWORD env vars.', 'warning')
