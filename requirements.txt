@@ -1,3 +1,8 @@
 flask
 flask-sqlalchemy
-datetime
+flask-login
+flask-migrate
+flask-mail
+flask-wtf
+wtforms
+email-validator

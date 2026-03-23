@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings – TaskMaster{% endblock %}
+
+{% block body %}
+<h2 class="mb-4"><i class="bi bi-gear-fill me-2" aria-hidden="true"></i>Settings</h2>
+
+<div class="row g-4">
+
+    <!-- CSV Import/Export -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">
+                <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>CSV Import / Export
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">Export all your tasks to CSV, or import tasks from a CSV file
+                   (columns: <code>content, priority, deadline, recurrence, completed</code>).</p>
+
+                <a href="{{ url_for('export_csv') }}" class="btn btn-outline-primary mb-3">
+                    <i class="bi bi-download me-1" aria-hidden="true"></i>Export Tasks as CSV
+                </a>
+
+                <hr>
+
+                <form action="{{ url_for('import_csv') }}" method="post"
+                      enctype="multipart/form-data" aria-label="Import CSV">
+                    <div class="mb-3">
+                        <label for="csv_file" class="form-label fw-semibold">Import from CSV</label>
+                        <input type="file" class="form-control" id="csv_file" name="csv_file"
+                               accept=".csv" required aria-required="true">
+                    </div>
+                    <button type="submit" class="btn btn-outline-success">
+                        <i class="bi bi-upload me-1" aria-hidden="true"></i>Import Tasks
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Reminders (stub) -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">
+                <i class="bi bi-envelope-fill me-1" aria-hidden="true"></i>Email Reminders
+                <span class="badge bg-secondary ms-2">Stub</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    Send yourself an email listing all tasks that are due today or overdue.
+                    Requires <code>MAIL_USERNAME</code> and <code>MAIL_PASSWORD</code>
+                    environment variables to be configured.
+                </p>
+                <p class="small">
+                    <strong>Your email:</strong> {{ current_user.email }}
+                </p>
+                <a href="{{ url_for('send_reminders') }}" class="btn btn-outline-warning">
+                    <i class="bi bi-bell-fill me-1" aria-hidden="true"></i>Send Reminder Email
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Calendar (stub) -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">
+                <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Google Calendar Sync
+                <span class="badge bg-secondary ms-2">Stub</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    Sync tasks with Google Calendar. To enable, configure OAuth 2.0 credentials
+                    and set the <code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code>
+                    environment variables.
+                </p>
+                <a href="{{ url_for('sync_google_calendar') }}" class="btn btn-outline-danger">
+                    <i class="bi bi-google me-1" aria-hidden="true"></i>Sync with Google Calendar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account info -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">
+                <i class="bi bi-person-circle me-1" aria-hidden="true"></i>Account
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Username</dt>
+                    <dd class="col-sm-8">{{ current_user.username }}</dd>
+                    <dt class="col-sm-4">Email</dt>
+                    <dd class="col-sm-8">{{ current_user.email }}</dd>
+                    <dt class="col-sm-4">Member since</dt>
+                    <dd class="col-sm-8">{{ current_user.date_registered.strftime('%B %d, %Y') }}</dd>
+                </dl>
+                <hr>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
